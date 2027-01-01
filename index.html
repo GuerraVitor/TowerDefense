@@ -45,10 +45,11 @@ main{position:relative;overflow:hidden}
 #msg{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:var(--paper);color:var(--ink);border:3px solid var(--ink);padding:3px 14px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;width:max-content;max-width:calc(100% - 32px)}
 #msg.on{opacity:1}
 #over{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:#2a1a4a88;overflow:auto}
-#over div{background:var(--paper);color:var(--ink);border:4px solid var(--ink);border-radius:22px;box-shadow:0 6px #1d0f55;padding:18px 22px;max-width:400px;text-align:center}
+#over>div{background:var(--paper);color:var(--ink);border:4px solid var(--ink);border-radius:22px;box-shadow:0 6px #1d0f55;padding:18px 22px;max-width:400px;text-align:center}
 #over h2{font:400 44px/1.05 "Pirata One",serif;margin:0 0 8px;color:var(--royal)}
 #over p{margin:0 0 14px}
-#over button{margin:4px;font-size:20px;padding:6px 20px}
+#lv{display:flex;gap:6px;margin:0 0 12px}#over button{margin:4px;font-size:20px;padding:6px 20px}
+#over #lv button{flex:1;margin:0;font-size:18px;padding:0 4px 4px}
 </style>
 <main id="stage">
  <canvas id="cv" aria-label="Campo de batalha"></canvas>
@@ -56,7 +57,7 @@ main{position:relative;overflow:hidden}
  <section id="over"><div>
   <h2 id="oT">Proteja o rei!</h2>
   <p id="oP">Os monstros saem do portal e correm até o rei. Arraste muros e torres para o campo para alongar o caminho, e olhe as próximas ondas antes de escolher as armas.</p>
-  <button id="cont" hidden>Continuar</button><button id="start" class="go">Jogar</button>
+  <div id="lv" role="group" aria-label="Dificuldade"></div><button id="cont" hidden>Continuar</button><button id="start" class="go">Jogar</button>
  </div></section>
 <style>
 #codex{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:10px;background:#2a1a4acc}
@@ -147,21 +148,24 @@ const ROUNDS=[
  [{goblin:8},{goblin:12}],
  [{goblin:10},{lobo:6},{goblin:12,lobo:4}],
  [{goblin:14},{esqueleto:6},{goblin:12,esqueleto:6}],
- [{lobo:14},{slime:6},{goblin:18,lobo:6}],
- [{morcego:8},{esqueleto:12},{goblin:20,ogro:1}],
- [{slime:12},{lobo:18},{goblin:16,ogro:2}],
- [{cavaleiro:5},{morcego:14},{esqueleto:16,goblin:16}],
- [{goblin:40},{ogro:4},{slime:14,lobo:14}],
- [{cavaleiro:10},{morcego:18},{esqueleto:18,ogro:4},{lobo:24}],
- [{goblin:30},{cavaleiro:8,slime:12},{morcego:12,dragao:1}],
- [{esqueleto:36},{slime:26},{cavaleiro:8,ogro:8},{lobo:30}],
- [{morcego:30},{cavaleiro:18},{goblin:40,ogro:6},{slime:26}],
- [{ogro:14},{lobo:45},{esqueleto:36,cavaleiro:12},{morcego:30}],
- [{goblin:40,dragao:1},{cavaleiro:22},{slime:30,ogro:10},{morcego:30,lobo:30}],
- [{goblin:50,esqueleto:30},{cavaleiro:24,morcego:24},{slime:24,ogro:16},{lobo:30,dragao:3}]
+ [{lobo:12},{slime:6},{goblin:16,lobo:6}],
+ [{morcego:6},{esqueleto:12},{goblin:18,ogro:1}],
+ [{slime:10},{lobo:16},{goblin:18,ogro:2}],
+ [{cavaleiro:4},{morcego:10},{esqueleto:14,goblin:14}],
+ [{goblin:32},{ogro:4},{slime:10,lobo:12}],
+ [{cavaleiro:7},{morcego:10},{esqueleto:14,ogro:3},{lobo:20}],
+ [{goblin:30},{cavaleiro:6,slime:10},{morcego:8,dragao:1}],
+ [{esqueleto:28},{slime:22},{cavaleiro:7,ogro:6},{lobo:30}],
+ [{morcego:20},{cavaleiro:16},{goblin:34,ogro:6},{slime:24}],
+ [{ogro:12},{lobo:40},{esqueleto:28,cavaleiro:8},{morcego:24}],
+ [{goblin:40,dragao:1},{cavaleiro:20},{slime:20,ogro:8},{morcego:18,lobo:24}],
+ [{goblin:40,esqueleto:24},{cavaleiro:18,morcego:16},{slime:18,ogro:12},{lobo:24,dragao:2}]
 ];
-const WAVES=ROUNDS.length,HPUP=1.2,HPBASE=1.15,UPCOST=[.8,1.4],UPDMG=1.75,SELL=.7,REST=6;
-const foeHp=(t,r)=>Math.round(FOES[t].hp*HPBASE*HPUP**(r-1));
+// Multiplicador de vida dos inimigos em cada round, ajustado para a pressão subir aos poucos
+const HPR=[1.15,1.3,1.7,2.35,3.3,3.85,4.65,6,7.2,8.25,9.25,10.25,13,14.8,16.5];
+const LEVELS={facil:{n:'Fácil',hp:.75},normal:{n:'Normal',hp:1},dificil:{n:'Difícil',hp:1.25}};let level='normal';
+const WAVES=ROUNDS.length,UPCOST=[.8,1.4],UPDMG=1.75,SELL=.7,REST=6;
+const foeHp=(t,r)=>Math.round(FOES[t].hp*HPR[r-1]*LEVELS[level].hp);
 function waveList(n){ // fila de nascimento do round n
  const q=[],gap=Math.max(.24,.75-n*.04);let at=0;
  ROUNDS[n-1].forEach((w,i)=>{const total=Object.values(w).reduce((a,b)=>a+b),mix=[];
@@ -277,13 +281,13 @@ function end(win){
 }
 
 // ===== Salvar entre as ondas =====
-const KEY='reino-rabisco-2';
-function save(){if(active||!on)return;try{localStorage.setItem(KEY,JSON.stringify({gold,life,wave,T:T.map(o=>[o.t,o.u,o.v,o.lv,o.spent])}))}catch{}}
+const KEY='reino-rabisco-3';
+function save(){if(active||!on)return;try{localStorage.setItem(KEY,JSON.stringify({gold,life,wave,level,T:T.map(o=>[o.t,o.u,o.v,o.lv,o.spent])}))}catch{}}
 function drop(){try{localStorage.removeItem(KEY)}catch{}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&Array.isArray(s.T)&&s.T.every(a=>TOWERS[a[0]]&&inside(a[1],a[2]))&&(s.wave||s.T.length)?s:null}catch{return null}}
 function begin(s){
  T=[];E=[];B=[];FX=[];blots=[];grid=Array(U*V).fill(null);gold=GOLD;life=LIVES;wave=0;queue=[];active=false;pick=sel=null;
- if(s){gold=s.gold;life=s.life;wave=s.wave;for(const[t,u,v,lv,spent]of s.T){const o={t,u,v,lv,spent,cd:0,a:0,kick:0,pop:9};T.push(o);grid[id(u,v)]=o}}
+ if(s){if(LEVELS[s.level]){level=s.level;levels()}gold=s.gold;life=s.life;wave=s.wave;for(const[t,u,v,lv,spent]of s.T){const o={t,u,v,lv,spent,cd:0,a:0,kick:0,pop:9};T.push(o);grid[id(u,v)]=o}}
  refresh();
 }
 function start(s){begin(s);on=true;paused=false;$('pause').textContent='❚❚';$('over').hidden=true;ui()}
@@ -488,6 +492,10 @@ function ui(){
  poor();
 }
 
+function levels(){$('lv').innerHTML=Object.entries(LEVELS).map(([k,l])=>`<button data-l="${k}" aria-pressed="${k===level}"${k===level?' class="go"':''}>${l.n}</button>`).join('')}
+try{const l=localStorage.getItem('reino-nivel');if(LEVELS[l])level=l}catch{}
+$('lv').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;level=b.dataset.l;try{localStorage.setItem('reino-nivel',level)}catch{}levels()};levels();
+
 // ===== Livro: round, inimigos e armas =====
 const num=x=>String(Math.round(x*100)/100).replace('.',',');
 const grade=m=>m===0?['Imune','#8b84a3']:m<.7?['Muito resistente','#f0364f']:m<1?['Resistente','#ff9a4d']:m===1?['Normal','#ffd75c']:m<1.75?['Vulnerável','#9be35a']:['Muito vulnerável','#3fd05a'];
@@ -496,7 +504,7 @@ const fact=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
 const pace=v=>v>=1.8?'muito rápido':v>=1.15?'rápido':v>=.9?'médio':'lento';
 function open(tab,key){
  const P0=$('page'),r=active?wave:Math.min(wave+1,WAVES);let h='';
- if(tab==='round'){h=`<h2>Round ${r} de ${WAVES}</h2><p>${ROUNDS[r-1].length} ondas, ${ROUNDS[r-1].reduce((a,w)=>a+Object.values(w).reduce((x,y)=>x+y),0)} inimigos. Toque num inimigo para ver os detalhes.</p>`+ROUNDS[r-1].map((w,i)=>`<h3>Onda ${i+1}</h3><div class="cards">${Object.entries(w).map(([t,c])=>`<button data-foe="${t}">${foeIcon(t)}<b>${c}</b>${foeName(t)}</button>`).join('')}</div>`).join('')}
+ if(tab==='round'){h=`<h2>Round ${r} de ${WAVES}</h2><p>${ROUNDS[r-1].length} ondas, ${ROUNDS[r-1].reduce((a,w)=>a+Object.values(w).reduce((x,y)=>x+y),0)} inimigos, dificuldade ${LEVELS[level].n.toLowerCase()}. Toque num inimigo para ver os detalhes.</p>`+ROUNDS[r-1].map((w,i)=>`<h3>Onda ${i+1}</h3><div class="cards">${Object.entries(w).map(([t,c])=>`<button data-foe="${t}">${foeIcon(t)}<b>${c}</b>${foeName(t)}</button>`).join('')}</div>`).join('')}
  if(tab==='foes'&&!key)h=`<h2>Inimigos</h2><p>Você encontrou ${Object.keys(FOES).filter(t=>seen.has(t)).length} de ${Object.keys(FOES).length}. Os detalhes aparecem depois do primeiro encontro.</p><div class="cards">${Object.keys(FOES).map(t=>`<button data-foe="${t}">${foeIcon(t)}${foeName(t)}</button>`).join('')}</div>`;
  if(tab==='foes'&&key){const f=FOES[key];h=!seen.has(key)?`<div class="top">${foeIcon(key)}<div><h2>Desconhecido</h2><p>Enfrente este inimigo uma vez para descobrir vida, velocidade e fraquezas.</p></div></div>`:
   `<div class="top">${cvs(key)}<div><h2>${f.n}</h2><p>${f.d}</p></div></div><div class="facts">${fact('Tipo',f.k)}${fact('Vida no round '+r,foeHp(key,r))}${fact('Velocidade',num(f.sp)+', '+pace(f.sp))}${fact('Movimento',f.fly?'Voa em linha reta':'Segue o caminho')}${fact('Vidas que tira',f.hit)}${fact('Ouro',f.gold)}</div><h3>Dano que sofre de cada ataque</h3>${Object.entries(TOWERS).filter(([,t])=>t.atk).sort((a,b)=>f.vs[b[1].atk]-f.vs[a[1].atk]).map(([k,t])=>vsRow(cvs(k),`${ATK[t.atk]}<br><small>${t.n}</small>`,f.vs[t.atk])).join('')}`}
@@ -536,7 +544,7 @@ const ro=new ResizeObserver(resize);ro.observe($('stage'));resize();
 let last=performance.now(),acc=0;
 function loop(now){const d=Math.min(.1,(now-last)/1000);last=now;if(on&&!paused&&$('codex').hidden){acc+=d*speed;while(acc>=1/60&&on){step(1/60);acc-=1/60}}draw();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-window.reino={ROUNDS,FOES,TOWERS,sell,open,start,place,upgrade,callWave,step,get s(){return{gold,life,wave,active,on,T,E}}}; // para testes no console
+window.reino={HPR,set level(l){level=l},ROUNDS,FOES,TOWERS,sell,open,start,place,upgrade,callWave,step,get s(){return{gold,life,wave,active,on,T,E}}}; // para testes no console
 }
 </script>
 </body>
