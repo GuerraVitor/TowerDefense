@@ -409,7 +409,10 @@ cv.addEventListener('pointerup',e=>{if(!on||drag)return;const c=cellAt(e.clientX
  if(o){sel=sel===o?null:o;pick=null}else if(pick)place(pick,...c);else sel=null;if(e.pointerType!=='mouse')hover=null;ui()});
 $('up').onclick=()=>{if(sel)upgrade(sel)};$('sell').onclick=()=>{if(sel)sell(sel)};
 $('call').onclick=callWave;
-$('speed').onclick=()=>{speed=speed===1?2:1;$('speed').textContent=speed+'x'};
+const SPEEDS=[1,2,3,5];
+function setSpeed(n){speed=SPEEDS.includes(n)?n:1;$('speed').textContent=speed+'x';$('speed').classList.toggle('go',speed>1);try{localStorage.setItem('reino-velocidade',speed)}catch{}}
+$('speed').onclick=()=>setSpeed(SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length]);
+try{setSpeed(+localStorage.getItem('reino-velocidade'))}catch{}
 $('pause').onclick=()=>{if(!on)return;paused=!paused;$('pause').textContent=paused?'▶':'❚❚'};
 $('snd').onclick=()=>{mute=!mute;$('snd').classList.toggle('off',mute);$('snd').setAttribute('aria-pressed',!mute)};
 $('start').onclick=()=>start();$('cont').onclick=()=>start(load());
