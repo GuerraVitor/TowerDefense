@@ -1,6 +1,6 @@
 # Reino de Rabisco
 
-Tower defense medieval desenhado à caneta, em papel quadriculado. Os monstros saem do borrão de tinta e correm até o castelo; quem faz o caminho deles é você, com muros e torres.
+Tower defense medieval e colorido, com personagens em estilo de adesivo. Os monstros saem do portal e correm até o castelo do rei; quem faz o caminho deles é você, com muros e torres.
 
 - 15 ondas, com goblins, lobos, ogros e dragões
 - Muro, arqueiro, catapulta, mago do gelo e balista, com 3 níveis por torre
