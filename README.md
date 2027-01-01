@@ -3,12 +3,15 @@
 Tower defense de fantasia medieval para celular e computador. Os monstros saem do portal e correm até o castelo do rei; você posiciona os heróis, monta o labirinto e escolhe quem enfrenta cada onda.
 
 - Campo de 8 casas de largura por 11 de comprimento
-- 15 rounds com 2 a 4 ondas cada, e prévia de quantos inimigos vêm em cada onda
+- Mundo 1, Campos Verdes: fases 1-1 a 1-10, cada uma com um número definido de ondas
+- Relevo que muda o jogo: morros, baixadas, água e pontes
+- Mapa do mundo, com até 3 estrelas por fase
+- Prévia de quantos inimigos vêm em cada onda
 - 10 inimigos, cada um com uma habilidade própria, que atacam os heróis pelo caminho
-- 9 heróis, liberados aos poucos, com 7 tipos de ataque
+- 9 heróis, liberados ao vencer fases, com 7 tipos de ataque
 - Livro com vida, velocidade, habilidade, fraquezas e resistências
 - 3 níveis de dificuldade: fácil, normal e difícil
-- Salva o progresso entre os rounds, no próprio navegador
+- Salva fases vencidas e estrelas no próprio navegador
 
 ## Rodar
 
@@ -16,4 +19,4 @@ Abra o `index.html` no navegador. Não há dependências nem etapa de build.
 
 ## Balanceamento
 
-Custos, dano, vida, fraquezas e rounds ficam no início do script, na seção "Dados de balanceamento".
+Custos, dano, vida e fraquezas ficam no início do script, na seção "Dados de balanceamento". As fases ficam logo depois, em "Fases": cada uma tem um mapa desenhado com texto (`.` grama, `^` morro, `_` baixada, `~` água, `B` ponte), o ouro inicial e a lista de ondas.
