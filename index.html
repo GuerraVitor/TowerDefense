@@ -867,10 +867,11 @@ function draw(){
  // base de pedra: marca a casa do herói, com a barra de nível embaixo
  const plate=(x,y,lv,on2)=>{const a=x-C*.45,b=y-C*.43,w=C*.9,h=C*.86,K=[['#a9a294','#cfc8b8'],['#6f86c0','#b4c6f0'],['#c8922a','#ffdf7a']][lv];g.fillStyle='#12402c55';g.beginPath();g.roundRect(a+1,b+C*.07,w,h,C*.16);g.fill();g.fillStyle=K[0];g.strokeStyle=INK;g.lineWidth=Math.max(1.6,C*.05);g.beginPath();g.roundRect(a,b,w,h,C*.16);g.fill();g.stroke();g.fillStyle=on2?'#fff3a8':K[1];g.beginPath();g.roundRect(a+C*.045,b+C*.04,w-C*.09,h-C*.13,C*.12);g.fill();g.strokeStyle='#2b162626';g.lineWidth=Math.max(1,C*.025);g.beginPath();g.roundRect(a+C*.12,b+C*.11,w-C*.24,h-C*.27,C*.08);g.stroke()};
  const levelBar=(x,y,lv)=>{const w=C*.62,h=Math.max(5,C*.13),s=w/3;g.fillStyle=INK;g.beginPath();g.roundRect(x-w/2-2,y-h/2-2,w+4,h+4,h*.6);g.fill();for(let i=0;i<3;i++){g.fillStyle=i<=lv?['#ffe9a0','#8fd0ff','#ffc928'][lv]:'#6a5560';g.beginPath();g.roundRect(x-w/2+s*i+.8,y-h/2,s-1.6,h,h*.35);g.fill();if(i<=lv){g.fillStyle='#ffffff88';g.fillRect(x-w/2+s*i+2,y-h*.32,s-4,h*.22)}}};
+ const tags=[]; // barras de nível, desenhadas por cima de todos para nenhum herói escondê-las
  const hero=o=>{const d=TOWERS[o.t],[x,y0]=P(o.u+.5,o.v+.5),y=y0+rise(o.u,o.v),q=Math.min(1,o.pop/.3),fc=Math.cos(o.a)<-.05?-1:1,burn=o.burn>0||o.stun>0,bk=!calm&&(beat*.31+o.u*.37+o.v*.61)%1<.035;
   if(!d.floor)plate(x,y,o.lv,sel===o);
   paintRig(g,o.t,o.lv,x,y-C*(d.floor?.06:.16),{pose:heroPose(o,burn?0:beat,burn),dir:fc,v:bk||o.fl>0||o.t==='runa'&&o.arm>0?'~':'',sq:q<1?Math.sin(q*6.28)*.2*(1-q):0,tilt:o.fl>0?jit(.06):0,al:o.t==='runa'&&o.arm>0?.8:undefined,flash:o.fl>0?.45:0});
-  if(d.one)return;levelBar(x,y+C*.385,o.lv);
+  if(d.one)return;tags.push([x,y+C*.385,o.lv]);
   if(o.t==='mimico'&&o.cd>0)bar(x,y-C*.62,C*.6,1-o.cd/stat(o).rate,'#c9a5ff');
   if(o.stun>0)for(let i=0;i<3;i++){const a=beat*5+i*2.1;g.fillStyle=GOLDC;g.strokeStyle=INK;g.lineWidth=2.5;star(x+Math.cos(a)*C*.34,y-C*.62+Math.sin(a)*C*.1,C*.1)}
   if(on&&o!==sel&&upCost(o)&&gold>=upCost(o)){const a=x+C*.37,b=y-C*.3+(calm?0:Math.sin(beat*4+o.u)*C*.03),z=C*.12;g.fillStyle='#5cf04a';g.strokeStyle=INK;g.lineWidth=3;g.beginPath();g.moveTo(a,b-z);g.lineTo(a+z,b+z*.1);g.lineTo(a+z*.42,b+z*.1);g.lineTo(a+z*.42,b+z);g.lineTo(a-z*.42,b+z);g.lineTo(a-z*.42,b+z*.1);g.lineTo(a-z,b+z*.1);g.closePath();g.stroke();g.fill()}};
@@ -885,6 +886,7 @@ function draw(){
   const by=yy-C*s*.56;if(e.hp<e.max){const m=e.hp/e.max;bar(x,by,C*s*.62,m,m>.55?'#ff6a5a':m>.28?'#ff4a4a':'#d01f3a')}if(e.sh>0&&e.sh<e.shm)bar(x,by-C*.16,C*s*.62,e.sh/e.shm,'#dfe6ff')};
  for(const o of T)if(TOWERS[o.t].floor)hero(o);
  [...T.filter(o=>!TOWERS[o.t].floor).map(o=>[P(o.u+.5,o.v+.5)[1]+C*.2,hero,o]),...E.map(e=>[P(e.u,e.v)[1]+C*.3+(FOES[e.t].fly||e.jump?1e4:0),foe,e])].sort((a,b)=>a[0]-b[0]).forEach(([,f,o])=>f(o));
+ for(const a of tags)levelBar(...a);
  for(const b of B){
   let[x,y]=P(b.u,b.v);g.save();
   if(b.k==='flame'){ball(x,y,C*.2,'#ff8a2b',2);ball(x,y,C*.1,'#ffec5c',0)}
