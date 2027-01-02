@@ -6,9 +6,11 @@ Tower defense de fantasia medieval para celular e computador. Os monstros saem d
 - Mundo 1, Campos Verdes: fases 1-1 a 1-10, cada uma com um número definido de ondas
 - Relevo que muda o jogo: morros, baixadas, água e pontes
 - Mapa do mundo, com até 3 estrelas por fase
+- Cada onda só começa quando o jogador chama, com uma barra mostrando quantos inimigos faltam
+- O labirinto pode alongar o caminho, mas nunca fechá-lo
 - Prévia de quantos inimigos vêm em cada onda
-- Poucos inimigos por onda, fortes e animados: 10 tipos, cada um com uma habilidade própria, que atacam os heróis pelo caminho
-- 9 heróis, liberados ao vencer fases, com 7 tipos de ataque
+- Poucos inimigos por onda, fortes e animados: 10 tipos, cada um com uma habilidade própria
+- 8 heróis indestrutíveis, liberados ao vencer fases, com 7 tipos de ataque
 - 3 níveis por herói, com visual próprio, barra de nível e uma maestria no nível 3
 - Livro com vida, velocidade, habilidade, fraquezas e resistências
 - 3 níveis de dificuldade: fácil, normal e difícil
